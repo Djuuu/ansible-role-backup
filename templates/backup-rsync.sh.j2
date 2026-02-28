@@ -50,7 +50,7 @@ $RSYNC $RSYNC_OPTS \
   {% for directory in backup_directories %}
   "{{ directory }}" \
   {% endfor %}
-  ${REMOTE}${REMOTE_DEST}{% if backup_log_base_path %} \
+  "${REMOTE}${REMOTE_DEST}"{% if backup_log_base_path %} \
 2>&1 | tee -a "$LOGFILE"
 {% endif %}
 {% endif %}
