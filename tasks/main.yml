@@ -39,8 +39,6 @@
   when: backup_mode == 'postgres'
 
 - name: "Template backup script to server: {{ backup_conf_name }}"
-  vars:
-    backup_script_name: "backup-{{ backup_conf_name | regex_replace('^backup-', '', ignorecase=True) }}.sh"
   ansible.builtin.template:
     src: "backup-{{ backup_mode }}.sh.j2"
     dest: "{{ backup_conf_path }}/{{ backup_script_name }}"
@@ -60,7 +58,7 @@
 - name: Configure backup cron job.
   ansible.builtin.cron:
     name:      "Backup cron job: {{ backup_conf_name }}"
-    job:       "{{ backup_conf_path }}/{{ backup_conf_name }}.sh"
+    job:       "{{ backup_conf_path }}/{{ backup_script_name }}"
     cron_file: "{{ backup_cron_use_file | default(false) | ternary(backup_conf_name, omit) }}"
     user:      "{{ backup_user }}"
     minute: "{{ backup_cron_minute }}"

@@ -7,6 +7,8 @@ backup_rsync_all_options: "{{
     + backup_rsync_delete   | ternary(['--delete'],   [])
   }}"
 
+backup_script_name: "backup-{{ backup_conf_name | regex_replace('^backup-', '', ignorecase=True) }}.sh"
+
 backup_identifier_suffix: "{{ backup_identifier | ternary(backup_identifier ~ '/', '') }}"
 
 backup_is_local: "{{
