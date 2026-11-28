@@ -8,6 +8,9 @@
 # @author Jeff Geerling, 2014, 2017
 # @author Julien Tardot, 2024
 
+set -o pipefail
+rc=0
+
 
 # Common variables
 
@@ -50,14 +53,16 @@ $RSYNC $RSYNC_OPTS \
   {% for directory in backup_directories %}
   "{{ directory }}" \
   {% endfor %}
-  "${REMOTE}${REMOTE_DEST}"{% if backup_log_base_path %} \
-2>&1 | tee -a "$LOGFILE"
-{% endif %}
+  "${REMOTE}${REMOTE_DEST}" \
+  {% if backup_log_base_path %}  \
+  2>&1 | tee -a "$LOGFILE" \
+  {% endif %}
+  || rc=$?
 {% endif %}
 
 # End
 {% if backup_log_base_path %}
-echo -e "\n$(date +'%Y-%m-%d %T') Backup end\n" | tee -a "$LOGFILE"
+echo -e "\n$(date +'%Y-%m-%d %T') Backup end (exit code: $rc)\n" | tee -a "$LOGFILE"
 {% endif %}
 
-#
+exit $rc

@@ -21,6 +21,14 @@ backup_items=(
   {% endfor %}
 )
 
+for arg in "$@"; do
+  if [[ ! " ${backup_items[*]} " =~ [[:space:]]${arg}[[:space:]] ]]; then
+    echo "Unknown backup item: $arg"
+    exit 1
+  fi
+done
+
+rc=0
 
 for item in "${backup_items[@]}"; do
   script="./backup-${item}.sh"
@@ -31,8 +39,11 @@ for item in "${backup_items[@]}"; do
 
   if [[ ! -f $script ]]; then
     echo "Backup script not found: $script"
+    rc=1
     continue
   fi
 
-  "${script}"
+  "${script}" || { echo "Backup failed: ${item}"; rc=1; }
 done
+
+exit $rc

@@ -7,6 +7,9 @@
 #
 # @author Julien Tardot, 2024
 
+set -o pipefail
+rc=0
+
 
 # Common variables
 
@@ -18,6 +21,8 @@ ARCHIVE_FILE="{{ backup_archive_name | default(backup_conf_name, true) }}-$(date
 
 {% if backup_log_base_path %}
 LOGFILE="{{ backup_log_base_path }}/{{ backup_conf_name }}-$(date +'%Y-%m-%d').log"
+{% else %}
+LOGFILE=/dev/null
 {% endif %}
 
 echo ""
@@ -48,19 +53,18 @@ tar \
   "{{ directory }}" \
   {% endfor %}
   {% if backup_log_base_path %}  \
-  2>&1 | tee -a "$LOGFILE"
-  {% else %}
-  ;
+  2>&1 | tee -a "$LOGFILE" \
   {% endif %}
+  || rc=$?
 
 {% if backup_privileged | default(false) %}
-sudo {{ backup_sudo_options }} chown ${BACKUP_USER}:${BACKUP_GROUP} "${ARCHIVE_DIR}${ARCHIVE_FILE}" 2>&1 | tee -a "$LOGFILE"
+sudo {{ backup_sudo_options }} chown ${BACKUP_USER}:${BACKUP_GROUP} "${ARCHIVE_DIR}${ARCHIVE_FILE}" 2>&1 | tee -a "$LOGFILE" || rc=$?
 {% endif %}
 {% endif %}
 
 # End
 {% if backup_log_base_path %}
-echo -e "\n$(date +'%Y-%m-%d %T') Backup end\n" | tee -a "$LOGFILE"
+echo -e "\n$(date +'%Y-%m-%d %T') Backup end (exit code: $rc)\n" | tee -a "$LOGFILE"
 {% endif %}
 
-#
+exit $rc

@@ -7,6 +7,9 @@
 #
 # @author Julien Tardot, 2024
 
+set -o pipefail
+rc=0
+
 
 # Common variables
 
@@ -19,6 +22,8 @@ BACKUP_GROUP={{ backup_group }}
 
 {% if backup_log_base_path %}
 LOGFILE="{{ backup_log_base_path }}/backup-postgres-$(date +'%Y-%m-%d').log"
+{% else %}
+LOGFILE=/dev/null
 {% endif %}
 
 echo ""
@@ -41,15 +46,15 @@ echo "$(date +'%Y-%m-%d %T') Backup start" | tee -a "$LOGFILE"
 # - {{ database }}
 dump_file="${OUTPUT}/{{ database }}-$(date +'%Y%m%d-%H%M%S').sql"
 echo "$(date +'%Y-%m-%d %T') Backup: {{ database }}" | tee -a "$LOGFILE"
-${PG_DUMP_CMD} ${PG_OPTS} {{ database }} > "${dump_file}"  2> >(tee -a "$LOGFILE" >&2)
-sudo {{ backup_sudo_options }} chown ${BACKUP_USER}:${BACKUP_GROUP} "${dump_file}" 2>&1 | tee -a "$LOGFILE"
-gzip "${dump_file}"                                      2>&1 | tee -a "$LOGFILE"
+${PG_DUMP_CMD} ${PG_OPTS} {{ database }} > "${dump_file}"  2> >(tee -a "$LOGFILE" >&2) || rc=$?
+sudo {{ backup_sudo_options }} chown ${BACKUP_USER}:${BACKUP_GROUP} "${dump_file}" 2>&1 | tee -a "$LOGFILE" || rc=$?
+gzip "${dump_file}"                                      2>&1 | tee -a "$LOGFILE" || rc=$?
 
 {% endfor %}
 
 # End
 {% if backup_log_base_path %}
-echo -e "$(date +'%Y-%m-%d %T') Backup end\n" | tee -a "$LOGFILE"
+echo -e "$(date +'%Y-%m-%d %T') Backup end (exit code: $rc)\n" | tee -a "$LOGFILE"
 {% endif %}
 
-#
+exit $rc
