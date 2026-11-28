@@ -205,7 +205,6 @@ This will create a single `backup.sh` script.
           backup_items | default([]) |
           community.general.json_query('[*].backup_conf_name')
         }}"
-      when: (backup_conf_names | length > 1) or has_postgres
       ansible.builtin.include_role: { name: djuuu.backup, tasks_from: wrapper-script }
 ```
 
