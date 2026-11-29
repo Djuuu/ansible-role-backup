@@ -84,3 +84,8 @@ backup_items: []
 #    backup_remote_base_path: /var/backup/main
 #  - backup_directories: [ '/another/directory' ]
 #    backup_remote_base_path: /var/backup/other
+
+# Run options (see run.yml task)
+backup_run_items: []  # item names, with or without "backup-" prefix (empty: all)
+backup_run_async: 86400
+backup_run_poll: 30

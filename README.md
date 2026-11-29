@@ -212,6 +212,41 @@ This will create:
 - and a wrapper script running all aforementioned scripts sequentially:
   - `backup.sh`
 
+### Running backups
+
+The `run.yml` task runs the wrapper script,
+optionally restricted to some items with `backup_run_items`.
+It is skipped on hosts without any backup item.
+
+```yaml
+# Run options
+backup_run_items: []    # item names, with or without "backup-" prefix (empty: all)
+backup_run_async: 86400 # max duration (seconds)
+backup_run_poll: 30     # status check interval (seconds)
+```
+
+```yaml
+- hosts: myhost
+  gather_facts: true
+  gather_subset:
+    - "!all"
+    - "!min"
+    - env
+    - user
+
+  tasks:
+
+    - name: Override backup items from extra vars  # -e backups=system,sync
+      ansible.builtin.set_fact:
+        backup_run_items: "{{ backups.split(',') | select | list }}"
+      when: backups is defined
+
+    - name: Run backup scripts
+      ansible.builtin.include_role: { name: djuuu.backup, tasks_from: run }
+```
+
+Backups run asynchronously, and output is shown once all scripts are done.
+
 License
 -------
 

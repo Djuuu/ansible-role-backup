@@ -1,0 +1,22 @@
+---
+
+- name: Run backups
+  when: backup_all_items | length > 0
+  block:
+
+    - name: Show backup items
+      ansible.builtin.debug:
+        msg: "{{ backup_run_items or backup_all_items }}"
+
+    - name: Run backup wrapper script
+      ansible.builtin.command:
+        argv: "{{ ['./backup.sh'] + backup_run_items | map('regex_replace', '^backup-', '', ignorecase=True) | list }}"
+        chdir: "{{ backup_conf_path }}"
+      async: "{{ backup_run_async }}"
+      poll: "{{ backup_run_poll }}"
+      register: backup_run_result
+      changed_when: true
+
+    - name: Show backup output
+      ansible.builtin.debug:
+        var: backup_run_result.stdout_lines
