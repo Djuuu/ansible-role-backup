@@ -7,8 +7,7 @@
     owner: "{{ backup_user }}"
     group: "{{ backup_group }}"
     mode: "0744"
-  when: backup_conf_names | length > 0
-     or has_postgres | default(false)
+  when: backup_all_items | length > 0
 
 - name: Configure backup wrapper cron job.
   ansible.builtin.cron:
@@ -24,5 +23,4 @@
     state:  "{{ backup_cron_wrapper_state }}"
   become: "{{ backup_cron_use_file | default(false) }}"
   when: backup_cron_wrapper_state == 'absent'
-     or backup_conf_names | length > 0
-     or has_postgres | default(false)
+     or backup_all_items | length > 0

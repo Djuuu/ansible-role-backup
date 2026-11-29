@@ -199,12 +199,6 @@ This will create a single `backup.sh` script.
       ansible.builtin.include_role: { name: djuuu.backup, tasks_from: postgres }
 
     - name: Init backup script wrapper
-      vars:
-        has_postgres: "{{ backup_postgres_databases | default([]) | length > 0 }}"
-        backup_conf_names: "{{
-          backup_items | default([]) |
-          community.general.json_query('[*].backup_conf_name')
-        }}"
       ansible.builtin.include_role: { name: djuuu.backup, tasks_from: wrapper-script }
 ```
 

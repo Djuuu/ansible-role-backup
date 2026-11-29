@@ -13,11 +13,8 @@ echo "# backup.sh"
 echo "#"
 
 backup_items=(
-  {% if has_postgres | default(false) %}
-  "postgres"
-  {% endif %}
-  {% for conf_name in backup_conf_names %}
-  "{{ conf_name | regex_replace('^backup-', '', ignorecase=True) }}"
+  {% for item in backup_all_items %}
+  "{{ item }}"
   {% endfor %}
 )
 

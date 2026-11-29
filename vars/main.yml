@@ -28,3 +28,13 @@ backup_sudo_options: "{{ (ansible_become_user | default('root') != 'root') | ter
   '-u ' ~ (ansible_become_user | default('root')),
   '')
 }}"
+
+# All available backup items
+backup_all_items: "{{
+    (backup_postgres_databases | default([]) | length > 0) | ternary(['postgres'], [])
+  + backup_items | default([])
+    | selectattr('backup_conf_name', 'defined')
+    | map(attribute='backup_conf_name')
+    | map('regex_replace', '^backup-', '', ignorecase=True)
+    | list
+  }}"
