@@ -57,9 +57,9 @@
 
 - name: Configure backup cron job.
   ansible.builtin.cron:
-    name:      "Backup cron job: {{ backup_conf_name }}"
+    name:      "Backup cron job: {{ backup_prefixed_name }}"
     job:       "{{ backup_conf_path }}/{{ backup_script_name }}"
-    cron_file: "{{ backup_cron_use_file | default(false) | ternary(backup_conf_name, omit) }}"
+    cron_file: "{{ backup_cron_use_file | default(false) | ternary(backup_prefixed_name, omit) }}"
     user:      "{{ backup_user }}"
     minute: "{{ backup_cron_minute }}"
     hour:   "{{ backup_cron_hour }}"

@@ -49,7 +49,7 @@ backup_rsync_compress: true
 backup_rsync_delete: true
 
 # archive options
-backup_archive_name: "{{ backup_conf_name }}"
+backup_archive_name: "{{ backup_prefixed_name }}"
 
 # Directory for backup logs
 backup_log_base_path: "{{ backup_conf_path }}/log"
@@ -107,7 +107,7 @@ backup_postgres_docker_container: postgres
 Multiple backup configurations can be defined, using the `multi.yml` task and the `backup_items` variable.
 
 Any variable can be used in a backup item (except for the `backup_postgres_` ones).
-Each item requires a unique `backup_conf_name`, used for its script name and wrapper item name.
+Each item requires a unique `backup_conf_name`, used (with a `backup-` prefix) for its script, archive, log and cron job names.
 
 ```yaml
 backup_items:
