@@ -1,5 +1,11 @@
 ---
 
+- name: Check backup item has a name
+  ansible.builtin.assert:
+    that: backup_item.backup_conf_name | default('') | length > 0
+    fail_msg: "Missing `backup_conf_name` in backup item: {{ backup_item }}"
+    quiet: true
+
 - name: Override backup_item vars
   ansible.builtin.set_fact:
     "{{ _var.key }}__orig": "{{ vars[_var.key] | default(omit) }}" # noqa: var-naming[no-jinja]

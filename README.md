@@ -107,14 +107,17 @@ backup_postgres_docker_container: postgres
 Multiple backup configurations can be defined, using the `multi.yml` task and the `backup_items` variable.
 
 Any variable can be used in a backup item (except for the `backup_postgres_` ones).
+Each item requires a unique `backup_conf_name`, used for its script name and wrapper item name.
 
 ```yaml
 backup_items:
-    
-  - backup_directories: [ '/some/directory', '/other/directory' ]
+
+  - backup_conf_name: main
+    backup_directories: [ '/some/directory', '/other/directory' ]
     backup_remote_base_path: /var/backup/main
 
-  - backup_directories: [ '/another/directory' ]
+  - backup_conf_name: other
+    backup_directories: [ '/another/directory' ]
     backup_remote_base_path: /var/backup/other
 ```
 
