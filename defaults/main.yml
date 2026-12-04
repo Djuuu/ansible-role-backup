@@ -26,6 +26,7 @@ backup_rsync_options:
 backup_rsync_additional_options: []
 backup_rsync_compress: true
 backup_rsync_delete: true
+backup_rsync_umask: ""  # e.g. "000" (empty: keep the user's umask)
 
 # archive options
 backup_archive_name: ""  # empty: "backup-" + backup_conf_name
