@@ -224,9 +224,10 @@ It is skipped on hosts without any backup item.
 
 ```yaml
 # Run options
-backup_run_items: []    # item names, with or without "backup-" prefix (empty: all)
-backup_run_async: 86400 # max duration (seconds)
-backup_run_poll: 30     # status check interval (seconds)
+backup_run_items: []      # item names, with or without "backup-" prefix (empty: all)
+backup_run_async: 86400   # max duration (seconds)
+backup_run_poll: 30       # status check interval (seconds)
+backup_run_dry_run: false # run scripts with --dry-run (always the case in Ansible check mode)
 ```
 
 ```yaml
@@ -244,6 +245,11 @@ backup_run_poll: 30     # status check interval (seconds)
       ansible.builtin.set_fact:
         backup_run_items: "{{ backups.split(',') | select | list }}"
       when: backups is defined
+
+    - name: Override dry run mode from extra vars  # -e dry_run=true (implied by --check)
+      ansible.builtin.set_fact:
+        backup_run_dry_run: "{{ dry_run | bool }}"
+      when: dry_run is defined
 
     - name: Run backup scripts
       ansible.builtin.include_role: { name: djuuu.backup, tasks_from: run }
@@ -264,6 +270,9 @@ All generated scripts accept a `--dry-run` (`-n`) option:
 - `rsync`: lists what would be transferred or deleted
 - `archive`: checks source directories and shows the total (uncompressed) size, without creating the archive
 - `postgres`: lists databases and dump files, without connecting to the database
+
+With the `run.yml` task, scripts are run with `--dry-run` when `backup_run_dry_run` is true,
+and always in Ansible check mode (`--check`), regardless of `backup_run_dry_run`.
 
 License
 -------
