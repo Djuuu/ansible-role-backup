@@ -32,6 +32,7 @@ BACKUP_GROUP={{ backup_group }}
 
 {% if backup_log_base_path %}
 LOGFILE="{{ backup_log_base_path }}/backup-postgres-$(date +'%Y-%m-%d').log"
+[[ $DRY_RUN ]] && LOGFILE=/dev/null
 {% else %}
 LOGFILE=/dev/null
 {% endif %}

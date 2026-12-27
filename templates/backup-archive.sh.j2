@@ -34,6 +34,7 @@ TAR_OPTS=(-czf "${ARCHIVE_DIR}${ARCHIVE_FILE}")
 
 {% if backup_log_base_path %}
 LOGFILE="{{ backup_log_base_path }}/{{ backup_prefixed_name }}-$(date +'%Y-%m-%d').log"
+[[ $DRY_RUN ]] && LOGFILE=/dev/null
 {% else %}
 LOGFILE=/dev/null
 {% endif %}

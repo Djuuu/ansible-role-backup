@@ -33,6 +33,7 @@ REMOTE_DEST="{{ backup_remote_base_path }}/{{ backup_identifier_suffix }}"
 
 {% if backup_log_base_path %}
 LOGFILE="{{ backup_log_base_path }}/{{ backup_prefixed_name }}-$(date +'%Y-%m-%d').log"
+[[ $DRY_RUN ]] && LOGFILE=/dev/null
 {% endif %}
 
 echo ""
