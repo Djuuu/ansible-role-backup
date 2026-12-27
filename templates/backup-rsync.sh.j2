@@ -11,11 +11,22 @@
 set -o pipefail
 rc=0
 
+# Options
+
+DRY_RUN=
+for arg in "$@"; do
+  case "$arg" in
+    -n|--dry-run) DRY_RUN=1 ;;
+    *) echo "Unknown option: $arg (usage: $0 [-n|--dry-run])" >&2; exit 2 ;;
+  esac
+done
+
 
 # Common variables
 
 RSYNC="{{ backup_rsync_path }}"
 RSYNC_OPTS="{{ backup_rsync_all_options | join(' ') }}"
+[[ $DRY_RUN ]] && RSYNC_OPTS+=" --dry-run --itemize-changes"
 
 REMOTE="{{ backup_is_local | ternary('', backup_remote_connection ~ ':') }}"
 REMOTE_DEST="{{ backup_remote_base_path }}/{{ backup_identifier_suffix }}"
@@ -25,7 +36,7 @@ LOGFILE="{{ backup_log_base_path }}/{{ backup_prefixed_name }}-$(date +'%Y-%m-%d
 {% endif %}
 
 echo ""
-echo "# {{ backup_script_name }}"
+echo "# {{ backup_script_name }}${DRY_RUN:+ (dry run)}"
 echo "#"
 {% for directory in backup_directories %}
 echo "#  - {{ directory }}"
@@ -37,7 +48,7 @@ echo ""
 
 # Start
 {% if backup_log_base_path %}
-echo -e "$(date +'%Y-%m-%d %T') Backup start" | tee -a "$LOGFILE"
+echo -e "$(date +'%Y-%m-%d %T') Backup start${DRY_RUN:+ (dry run)}" | tee -a "$LOGFILE"
 {% endif %}
 
 # Backup
@@ -65,7 +76,7 @@ $RSYNC $RSYNC_OPTS \
 
 # End
 {% if backup_log_base_path %}
-echo -e "\n$(date +'%Y-%m-%d %T') Backup end (exit code: $rc)\n" | tee -a "$LOGFILE"
+echo -e "\n$(date +'%Y-%m-%d %T') Backup end${DRY_RUN:+ (dry run)} (exit code: $rc)\n" | tee -a "$LOGFILE"
 {% endif %}
 
 exit $rc

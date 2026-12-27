@@ -18,11 +18,18 @@ backup_items=(
   {% endfor %}
 )
 
+script_options=()
+selected_items=()
+
 for arg in "$@"; do
+  case "$arg" in
+    -n|--dry-run) script_options=(--dry-run); continue ;;
+  esac
   if [[ ! " ${backup_items[*]} " =~ [[:space:]]${arg}[[:space:]] ]]; then
     echo "Unknown backup item: $arg"
     exit 1
   fi
+  selected_items+=("$arg")
 done
 
 rc=0
@@ -30,7 +37,7 @@ rc=0
 for item in "${backup_items[@]}"; do
   script="./backup-${item}.sh"
 
-  if [[ $# -gt 0 && ! " $* " =~ [[:space:]]${item}[[:space:]] ]]; then
+  if [[ -n "${selected_items[*]}" && ! " ${selected_items[*]} " =~ [[:space:]]${item}[[:space:]] ]]; then
     continue
   fi
 
@@ -40,7 +47,7 @@ for item in "${backup_items[@]}"; do
     continue
   fi
 
-  "${script}" || { echo "Backup failed: ${item}"; rc=1; }
+  "${script}" "${script_options[@]}" || { echo "Backup failed: ${item}"; rc=1; }
 done
 
 exit $rc

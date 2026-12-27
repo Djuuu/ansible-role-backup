@@ -251,6 +251,20 @@ backup_run_poll: 30     # status check interval (seconds)
 
 Backups run asynchronously, and output is shown once all scripts are done.
 
+### Dry run
+
+All generated scripts accept a `--dry-run` (`-n`) option:
+
+```bash
+./backup.sh --dry-run             # all items
+./backup.sh --dry-run system sync # some items
+./backup-sync.sh --dry-run        # single script
+```
+
+- `rsync`: lists what would be transferred or deleted
+- `archive`: checks source directories and shows the total (uncompressed) size, without creating the archive
+- `postgres`: lists databases and dump files, without connecting to the database
+
 License
 -------
 

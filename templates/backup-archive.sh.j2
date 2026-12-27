@@ -10,6 +10,16 @@
 set -o pipefail
 rc=0
 
+# Options
+
+DRY_RUN=
+for arg in "$@"; do
+  case "$arg" in
+    -n|--dry-run) DRY_RUN=1 ;;
+    *) echo "Unknown option: $arg (usage: $0 [-n|--dry-run])" >&2; exit 2 ;;
+  esac
+done
+
 
 # Common variables
 
@@ -19,6 +29,9 @@ BACKUP_GROUP={{ backup_group }}
 ARCHIVE_DIR="{{ backup_remote_base_path }}/{{ backup_identifier_suffix }}"
 ARCHIVE_FILE="{{ backup_archive_name | default(backup_prefixed_name, true) }}-$(date +'%Y%m%d-%H%M%S').tar.gz"
 
+TAR_OPTS=(-czf "${ARCHIVE_DIR}${ARCHIVE_FILE}")
+[[ $DRY_RUN ]] && TAR_OPTS=(--totals -cf /dev/null)
+
 {% if backup_log_base_path %}
 LOGFILE="{{ backup_log_base_path }}/{{ backup_prefixed_name }}-$(date +'%Y-%m-%d').log"
 {% else %}
@@ -26,7 +39,7 @@ LOGFILE=/dev/null
 {% endif %}
 
 echo ""
-echo "# {{ backup_script_name }}"
+echo "# {{ backup_script_name }}${DRY_RUN:+ (dry run)}"
 echo "#"
 {% for directory in backup_directories %}
 echo "#  - {{ directory }}"
@@ -38,7 +51,7 @@ echo ""
 
 # Start
 {% if backup_log_base_path %}
-echo -e "$(date +'%Y-%m-%d %T') Backup start" | tee -a "$LOGFILE"
+echo -e "$(date +'%Y-%m-%d %T') Backup start${DRY_RUN:+ (dry run)}" | tee -a "$LOGFILE"
 {% endif %}
 
 # Backup
@@ -48,7 +61,7 @@ sudo {{ backup_sudo_options }} \
 {% endif %}
 tar \
   --exclude-from "{{ backup_conf_path }}/{{ backup_exclude_name }}-archive-exclude.txt" \
-  -czf "${ARCHIVE_DIR}${ARCHIVE_FILE}" \
+  "${TAR_OPTS[@]}" \
   {% for directory in backup_directories %}
   "{{ directory }}" \
   {% endfor %}
@@ -58,13 +71,15 @@ tar \
   || rc=$?
 
 {% if backup_privileged | default(false) %}
-sudo {{ backup_sudo_options }} chown ${BACKUP_USER}:${BACKUP_GROUP} "${ARCHIVE_DIR}${ARCHIVE_FILE}" 2>&1 | tee -a "$LOGFILE" || rc=$?
+if [[ ! $DRY_RUN ]]; then
+  sudo {{ backup_sudo_options }} chown ${BACKUP_USER}:${BACKUP_GROUP} "${ARCHIVE_DIR}${ARCHIVE_FILE}" 2>&1 | tee -a "$LOGFILE" || rc=$?
+fi
 {% endif %}
 {% endif %}
 
 # End
 {% if backup_log_base_path %}
-echo -e "\n$(date +'%Y-%m-%d %T') Backup end (exit code: $rc)\n" | tee -a "$LOGFILE"
+echo -e "\n$(date +'%Y-%m-%d %T') Backup end${DRY_RUN:+ (dry run)} (exit code: $rc)\n" | tee -a "$LOGFILE"
 {% endif %}
 
 exit $rc
